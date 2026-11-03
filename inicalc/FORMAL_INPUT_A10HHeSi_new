@@ -1,0 +1,65 @@
+:T VSINI
+0.
+
+:T LINES TO BE SOLVED, NUMBER OF COMPONENTS, LEVELS, LINE-NUMBER 
+:T AND STARK BROADENING OPTION
+
+HALPHA    2  H12    H13  0  1   HE24 HE26  0  1
+HBETA     2  H12    H14  0  1   HE24 HE28  0  1
+HGAMMA    2  H12    H15  0  1   HE24 HE210 0  1
+HDELTA	  2  H12    H16	 0  1	HE24 HE212 0  1
+HEPS	  2  H12    H17	 0  1	HE24 HE214 0  1
+H8        2  H12    H18  0  1	HE24 HE216 0  1       :T ADDED SSIMON (dec2021)
+HEII4200  1  HE24   HE211 0  1
+HEII4541  1  HE24   HE29  0  1
+HEII4686  1  HE23   HE24  0  1
+HEII5411  1  HE24   HE27  0  1                        :T ADDED SSIMON (dec2021)
+HEII6406  1  HE25   HE215 0  1
+HEII6527  1  HE25   HE214 0  1
+HEII6683  2  HE25   HE213 0  1  HE12P1 HE13D1 0  1 
+HEI4026   2  HE12P3 HE15D3 0  1   HE24 HE213 0  1
+HEI4387   1  HE12P1 HE15D1 0  1
+HEI4471   1  HE12P3 HE14D3 0  1
+HEI4713	  1  HE12P3 HE14S3 0  1
+HEI4922   1  HE12P1 HE14D1 0  1
+HEI6678	  2  HE12P1 HE13D1 0  1  HE25   HE213 0  1
+
+HEI4120   1  HE12P3 HE15S3 0  1                      :T ADDED SSIMON (dec2021)
+HEI4143   1  HE12P1 HE16D1 0  1                      :T ADDED SSIMON (dec2021)
+
+HEI5015   1  HE12S1 HE13P1 0  1                      :T ADDED SSIMON (dec2021)
+HEI5048   1  HE12P1 HE14S1 0  1                      :T ADDED SSIMON (dec2021)   
+HEI5875   1  HE12P3 HE13D3 0  1                      :T ADDED SSIMON (dec2021) 
+:T
+:T
+:T   Si II/III/IV   NOTE (SSIMON - DEC2021):  SEE REVISED AND COMMENTED FILE SI234_rev_ssimon_dec21.txt
+:T
+SiII3856  1  SI203  SI207  1  2                         :T Added by ssimon (dec2021)                     
+SiII3862  1  SI203  SI207  2  2                         :T Added by ssimon (dec2021)                        
+SiII4128  1  SI206  SI211  1  2
+SiII4130  1  SI206  SI211  2  2                         :T ssimon - Warning, 2 components in atomic line list (but see note in LINES_CNOSi_new_coll.dat)
+SiII5041  1  SI207  SI210  1  2
+SiII5056  2  SI207  SI210  2  2 SI207 SI210 3 2
+SiII6347  1  SI204  SI207  1  2                         :T Added by ssimon (dec2021) 
+SiII6371  1  SI204  SI207  2  2                         :T Added by ssimon (dec2021) 
+:T
+SiIII3791  1  SI311  SI313  3  2                        :T Added by ssimon (dec2021) 
+SiIII3796  2  SI311  SI313  2  2  SI311  SI313  5  2    :T Added by ssimon (dec2021) 
+SiIII3806  2  SI311  SI313  1  2  SI311  SI313  4  2    :T Added by ssimon (dec2021)  
+SiIII4552  1  SI307  SI311  1  2
+SiIII4567  1  SI307  SI311  2  2
+SiIII4574  1  SI307  SI311  3  2
+SiIII4716  1  SI314  SI321  1  2
+SiIII4813  1  SI318  SI325  1  2
+SiIII4819  2  SI318  SI325  2  2  SI318  SI325  3  2    :T Updated by ssimon (dec2021)
+SiIII4829  2  SI318  SI325  4  2  SI318  SI325  5  2    :T Updated by ssimon (dec2021)
+SiIII5739  1  SI309  SI312  1  2
+:T
+SiIV4089  1  SI404  SI405  1  2
+SiIV4116  1  SI404  SI405  2  2
+SiIV4212  2  SI410  SI416  1  2  SI410  SI416  2  2
+SiIV4631  1  SI411  SI417  1  2                         :T Added by ssimon (dec2021) - Warning, 3 components in atomic line list (but see note in LINES_CNOSi_new_coll.dat)  
+SiIV4654  1  SI412  SI418  1  2                         :T Added by ssimon (dec2021) - Warning, 3 components in atomic line list (but see note in LINES_CNOSi_new_coll.dat)
+SiIV4950  1  SI411  SI415  1  2                         :T Warning (ssimon, dec2021) - 3 components in atomic line list (but see note in LINES_CNOSi_new_coll.dat)
+SiIV6667  1  SI409  SI410  1  2 
+SiIV6701  2  SI409  SI410  2  2  SI409  SI410  3  2
