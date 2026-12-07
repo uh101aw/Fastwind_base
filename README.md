@@ -1,6 +1,17 @@
 # Fastwind
 
-Fastwind is a NLTE, unified stellar atmosphere/spectrum synthesis code that allows to calculate the structure of hot massive star atmospheres incl. line-driven wind and their emergent spectra in a robust and fast way. This repository comprises
+Fastwind is a NLTE, unified stellar atmosphere/spectrum synthesis code
+that allows to calculate the structure of hot massive star atmospheres
+incl. line-driven wind and their emergent spectra in a robust and fast
+way. 
+
+**New features** since Dec. 2026:<BR> 
+Installation script "install_FW" for complete set-up in Linux<BR>
+Python-script "fastwind_indat_gui.py" to create input-files via GUI
+(from existing "INDAT.DAT" files or from scratch)<BR>
+Updated manual "manual_Fastwind.pdf"<BR>
+
+This repository comprises
 
 **Fastwind version 10 and 11 (inicalc)**, and four additional directories related to data of background elements.<br>
 **At first,** download only *inicalc* and check *manual_Fastwind.pdf* contained in the main directory.
