@@ -65,7 +65,7 @@ install:
 install_data:
 	@ if test -d $(INIDIR)/ATOMDAT_NEW/ATOMDAT_NEW_old; then \
 	  echo 'directory ATOMDAT_NEW_old already exists!';\
-	  echo 'check and remove!';\
+	  echo 'not copied, please check!';\
 	  exit 1;\
 	else \
 	cp -r $(ATOMDATA1) $(INIDIR)/ATOMDAT_NEW/ATOMDAT_NEW_old;\
@@ -73,7 +73,7 @@ install_data:
 	fi 
 	@ if test -d $(INIDIR)/ATOMDAT_NEW/ATOMDAT_2016_new; then \
 	  echo 'directory ATOMDAT_2016_new already exists!';\
-	  echo 'check and remove!';\
+	  echo 'not copied, please check!';\
 	  exit 1;\
 	else \
 	cp -r $(ATOMDATA1) $(INIDIR)/ATOMDAT_NEW/ATOMDAT_2016_new;\

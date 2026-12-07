@@ -1,0 +1,390 @@
+#!/bin/bash
+
+# Exit immediately if a command exits with a non-zero status
+set -e
+
+echo "=========================================="
+echo "     Fastwind v10/11 Installation         "
+echo "=========================================="
+echo ""
+
+# 0. Ask installation mode
+echo "Select installation mode:"
+echo "  1) Complete installation (creates main directory, v10 & v11 working dirs, and benchmark tests)"
+echo "  2) Add a new working directory to an existing Fastwind installation (no benchmark test)"
+while true; do
+    read -p "Enter choice (1 / 2) [default: 1]: " INSTALL_MODE
+    INSTALL_MODE=${INSTALL_MODE:-1}
+    if [[ "$INSTALL_MODE" == "1" || "$INSTALL_MODE" == "2" ]]; then
+        break
+    else
+        echo "Invalid input. Please enter '1' or '2'."
+    fi
+done
+echo ""
+
+# ==============================================================================
+# MODE 1: COMPLETE INSTALLATION
+# ==============================================================================
+if [ "$INSTALL_MODE" == "1" ]; then
+
+    # 1. Check for required and optional inicalc directories
+    if [ ! -d "inicalc" ]; then
+        echo "ERROR: Directory 'inicalc' not found in the current path ($(pwd))."
+        echo "Please place this script in the directory containing 'inicalc' and run it again."
+        exit 1
+    fi
+
+    HAS_OLD_DATA=false
+    HAS_2016_DATA=false
+
+    if [ -d "inicalc_ATOMDAT_NEW_old" ]; then
+        HAS_OLD_DATA=true
+    else
+        echo "If required (see manual), you can download and"
+        echo "  install 'inicalc_ATOMDAT_NEW_old' later via 'make install_data'."
+    fi
+
+    if [ -d "inicalc_ATOMDAT_2016_new" ]; then
+        HAS_2016_DATA=true
+    else
+        echo "If required (see manual), you can download and"
+        echo "  install 'inicalc_ATOMDAT_2016_new' later via 'make install_data'."
+    fi
+    echo ""
+
+    # 2. Ask for main directory name (default: NLTE) and check if it already exists
+    read -p "Enter the name of the main directory [default: NLTE]: " MAIN_DIR
+    MAIN_DIR=${MAIN_DIR:-NLTE}
+
+    if [ -e "$MAIN_DIR" ]; then
+        echo "WARNING: '$MAIN_DIR' already exists! Aborting complete installation to avoid overwriting existing data."
+        echo "If you want to add a new working directory to '$MAIN_DIR', please re-run and choose Mode 2."
+        exit 1
+    fi
+
+    mkdir -p "$MAIN_DIR"
+    echo "Copying 'inicalc' into '$MAIN_DIR/'..."
+    cp -r inicalc "$MAIN_DIR/"
+
+    # Copy optional data directories into MAIN_DIR if present
+    if [ "$HAS_OLD_DATA" = true ]; then
+        echo "Copying 'inicalc_ATOMDAT_NEW_old' into '$MAIN_DIR/'..."
+        cp -r inicalc_ATOMDAT_NEW_old "$MAIN_DIR/"
+    fi
+    if [ "$HAS_2016_DATA" = true ]; then
+        echo "Copying 'inicalc_ATOMDAT_2016_new' into '$MAIN_DIR/'..."
+        cp -r inicalc_ATOMDAT_2016_new "$MAIN_DIR/"
+    fi
+
+    # Copy HOPFPARA files, idlproc and python_scripts from inicalc to MAIN_DIR (as shown in Fig. 1)
+    [ -f "$MAIN_DIR/inicalc/HOPFPARA_ALL_HHe" ] && cp "$MAIN_DIR/inicalc/HOPFPARA_ALL_HHe" "$MAIN_DIR/"
+    [ -f "$MAIN_DIR/inicalc/HOPFPARA_ALL_met" ] && cp "$MAIN_DIR/inicalc/HOPFPARA_ALL_met" "$MAIN_DIR/"
+    [ -d "$MAIN_DIR/inicalc/idlproc" ] && cp -r "$MAIN_DIR/inicalc/idlproc" "$MAIN_DIR/"
+    [ -d "$MAIN_DIR/inicalc/python_scripts" ] && cp -r "$MAIN_DIR/inicalc/python_scripts" "$MAIN_DIR/"
+
+    # Set default solar abundance file (Asplund 2009 recommended on p. 11) if not yet set
+    if [ ! -f "$MAIN_DIR/inicalc/ATOMDAT_NEW/abundan_solar" ] && [ -f "$MAIN_DIR/inicalc/ATOMDAT_NEW/abundan_solar_asplund_2009" ]; then
+        cp "$MAIN_DIR/inicalc/ATOMDAT_NEW/abundan_solar_asplund_2009" "$MAIN_DIR/inicalc/ATOMDAT_NEW/abundan_solar"
+    fi
+    echo ""
+
+    # 3. Ask for working directory names for v10 and v11
+    read -p "Enter the name of your first v10 working directory [default: OBstars_HHe_v10]: " WORK_DIR_V10
+    WORK_DIR_V10=${WORK_DIR_V10:-OBstars_HHe_v10}
+
+    read -p "Enter the name of your first v11 working directory [default: OBstars_HHeN_v11]: " WORK_DIR_V11
+    WORK_DIR_V11=${WORK_DIR_V11:-OBstars_HHeN_v11}
+
+    mkdir -p "$MAIN_DIR/$WORK_DIR_V10" "$MAIN_DIR/$WORK_DIR_V11"
+    echo ""
+
+    # 4. Ask for compiler (gfortran or ifort)
+    while true; do
+        read -p "Which Fortran compiler do you want to use? (gfortran / ifort) [default: gfortran]: " COMPILER
+        COMPILER=${COMPILER:-gfortran}
+        if [[ "$COMPILER" == "gfortran" || "$COMPILER" == "ifort" ]]; then
+            break
+        else
+            echo "Invalid input. Please enter 'gfortran' or 'ifort'."
+        fi
+    done
+    echo ""
+
+    # 5. Ask for model atom files for v10 (default: A10HHe) and v11 (default: A10HHeN2345)
+    echo "Note: Clean benchmark tests use 'A10HHe' (with 'A3030.tgz') for v10"
+    echo "      and 'A10HHeN2345' (with 's4a.tgz') for v11."
+    read -p "Enter the v10 model atom file to use (without .dat) [default: A10HHe]: " MODEL_ATOM_V10
+    MODEL_ATOM_V10=${MODEL_ATOM_V10:-A10HHe}
+
+    if [ ! -f "$MAIN_DIR/inicalc/${MODEL_ATOM_V10}.dat" ]; then
+        echo "ERROR: '$MAIN_DIR/inicalc/${MODEL_ATOM_V10}.dat' not found!"
+        exit 1
+    fi
+
+    read -p "Enter the v11 model atom file to use (without .dat) [default: A10HHeN2345]: " MODEL_ATOM_V11
+    MODEL_ATOM_V11=${MODEL_ATOM_V11:-A10HHeN2345}
+
+    if [ ! -f "$MAIN_DIR/inicalc/${MODEL_ATOM_V11}.dat" ]; then
+        echo "ERROR: '$MAIN_DIR/inicalc/${MODEL_ATOM_V11}.dat' not found!"
+        exit 1
+    fi
+    echo ""
+
+    # 6. Install and compile in both working directories (v11 first, then v10)
+    BASE_DIR=$(pwd)
+    DATA_INSTALLED=false
+
+    for FW_VER in v11 v10; do
+        if [ "$FW_VER" == "v11" ]; then
+            CUR_WORK_DIR="$WORK_DIR_V11"
+            MODEL_ATOM="$MODEL_ATOM_V11"
+        else
+            CUR_WORK_DIR="$WORK_DIR_V10"
+            MODEL_ATOM="$MODEL_ATOM_V10"
+        fi
+
+        echo "------------------------------------------"
+        echo "Setting up Fastwind $FW_VER in '$CUR_WORK_DIR'..."
+        echo "------------------------------------------"
+
+        cd "$MAIN_DIR/$CUR_WORK_DIR"
+
+        # Copy Makefile
+        if [ "$COMPILER" == "gfortran" ]; then
+            cp ../inicalc/Makefile_v11_gfortran Makefile
+        else
+            cp ../inicalc/Makefile_v11 Makefile
+        fi
+
+        # Install GUI for creating/modifying an INDAT file
+        cp ../inicalc/*indat*.py .
+
+        # Install source files
+        echo "Installing program files via 'make install'..."
+        make install
+
+        # Install optional atomic databases once via Makefile if present
+        if [ "$DATA_INSTALLED" = false ] && { [ "$HAS_OLD_DATA" = true ] || [ "$HAS_2016_DATA" = true ]; }; then
+            echo "Installing additional background atomic data via 'make install_data'..."
+            make install_data
+            DATA_INSTALLED=true
+        fi
+
+        # Modify nlte.f90 only for v10
+        if [ "$FW_VER" == "v10" ]; then
+            echo "Configuring nlte.f90 for Fastwind v10 (setting optcmf_full and opt_oiii_iter to .False.)..."
+            sed -i -E 's/^([[:space:]]*Logical[[:space:]]*,[[:space:]]*Parameter[[:space:]]*(::)?[[:space:]]*optcmf_full[[:space:]]*=[[:space:]]*)(\.true\.|T)/\1.False./Ig' nlte.f90
+            sed -i -E 's/^([[:space:]]*Logical[[:space:]]*,[[:space:]]*Parameter[[:space:]]*(::)?[[:space:]]*opt_oiii_iter[[:space:]]*=[[:space:]]*)(\.true\.|T)/\1.False./Ig' nlte.f90
+        fi
+
+        # Copy model atom file and FORMAL_INPUT
+        cp "../inicalc/${MODEL_ATOM}.dat" .
+        if [ -f "../inicalc/FORMAL_INPUT_${MODEL_ATOM}" ]; then
+            cp "../inicalc/FORMAL_INPUT_${MODEL_ATOM}" FORMAL_INPUT
+        else
+            echo "Warning: '../inicalc/FORMAL_INPUT_${MODEL_ATOM}' not found. Checking for generic FORMAL_INPUT..."
+#            [ -f "../inicalc/FORMAL_INPUT" ] && cp "../inicalc/FORMAL_INPUT" FORMAL_INPUT
+            exit 1
+        fi
+
+        # Pause so user can read messages before compilation output starts
+        echo "Starting compilation of $FW_VER executables with 'make ATOM=${MODEL_ATOM}' in 3 seconds..."
+        sleep 3
+        make ATOM="$MODEL_ATOM"
+
+        # Unpack benchmark test model and set up INDAT.DAT
+        if [ "$FW_VER" == "v11" ]; then
+            if [ -f "../inicalc/s4a.tgz" ]; then
+                echo "Copying and extracting test model 's4a.tgz' into '$CUR_WORK_DIR'..."
+                cp ../inicalc/s4a.tgz .
+                tar -xzf s4a.tgz
+                rm -f s4a.tgz
+		cp -r s4a s4a_orig
+                if [ -f "s4a/INDAT.DAT" ]; then
+                    cp s4a/INDAT.DAT INDAT.DAT
+                else
+                    echo "Warning: 's4a/INDAT.DAT' not found after extraction."
+                fi
+            else
+                echo "Warning: '../inicalc/s4a.tgz' not found."
+            fi
+            cd "$BASE_DIR"
+        else
+            if [ -f "../inicalc/A3030.tgz" ]; then
+                echo "Copying and extracting test model 'A3030.tgz' into '$CUR_WORK_DIR'..."
+                cp ../inicalc/A3030.tgz .
+                tar -xzf A3030.tgz
+                rm -f A3030.tgz
+		cp -r A3030 A3030_orig
+                if [ -f "A3030/INDAT.DAT" ]; then
+                    cp A3030/INDAT.DAT INDAT.DAT
+                else
+                    echo "Warning: 'A3030/INDAT.DAT' not found after extraction."
+                fi
+            else
+                echo "Warning: '../inicalc/A3030.tgz' not found."
+            fi
+        fi
+
+        echo ""
+    done
+
+    # 7. Final instructions (Mode 1)
+    echo "=========================================="
+    echo "          Installation Complete!          "
+    echo "=========================================="
+    echo ""
+    echo "Next steps to run your v11 benchmark test (s4a):"
+    echo "1. Navigate to your v11 working directory:"
+    echo "   cd $MAIN_DIR/$WORK_DIR_V11"
+    echo ""
+    echo "2. Run the executables in order:"
+    echo "   ./pnlte_${MODEL_ATOM_V11}.eo    (uses local INDAT.DAT)"
+    echo "   ./ptotout_${MODEL_ATOM_V11}.eo  (enter 's4a' when prompted for the model directory)"
+    echo "   ./pformalsol_${MODEL_ATOM_V11}.eo (check manual for input; in brief: 's4a','15.','0')"
+    echo ""
+    echo "3. Check FASTWIND.LOG in 's4a/' for convergence ('ESTO ES EL ACABOSE !')"
+    echo "   and compare your results with the reference data provided in '$MAIN_DIR/inicalc/s4a.tgz'."
+    echo ""
+    echo "Next steps to run your v10 benchmark test (A3030):"
+    echo "1. Navigate to your v10 working directory:"
+    echo "   cd $MAIN_DIR/$WORK_DIR_V10"
+    echo ""
+    echo "2. Run the executables in order (will take - for A10HHe - order of 5 minutes):"
+    echo "   ./pnlte_${MODEL_ATOM_V10}.eo    (uses local INDAT.DAT)"
+    echo "   ./ptotout_${MODEL_ATOM_V10}.eo  (enter 'A3030' when prompted for the model directory)"
+    echo "   ./pformalsol_${MODEL_ATOM_V10}.eo (check manual for input; in brief: 'A3030','15.','0')"
+    echo ""
+    echo "3. Check FASTWIND.LOG in 'A3030/' for convergence ('ESTO ES EL ACABOSE !')"
+    echo "   and compare your results with the reference data provided in '$MAIN_DIR/inicalc/A3030.tgz'."
+    echo ""
+    echo "4. Cleanup reminder: Once verified, you can delete the original downloaded"
+    echo "   'inicalc*' directories outside of '$MAIN_DIR' if they are no longer needed."
+
+# ==============================================================================
+# MODE 2: ADD NEW WORKING DIRECTORY TO EXISTING INSTALLATION
+# ==============================================================================
+else
+
+    # 1. Ask for existing main directory and verify structure
+    while true; do
+        read -p "Enter the name of the existing main directory [default: NLTE]: " MAIN_DIR
+        MAIN_DIR=${MAIN_DIR:-NLTE}
+        if [ -d "$MAIN_DIR/inicalc" ]; then
+            break
+        else
+            echo "ERROR: '$MAIN_DIR/inicalc' not found. Please enter a valid main Fastwind directory."
+        fi
+    done
+    echo ""
+
+    # 2. Ask for Fastwind version (v10 or v11)
+    while true; do
+        read -p "Which Fastwind version should this working directory use? (v10 / v11) [default: v11]: " FW_VER
+        FW_VER=${FW_VER:-v11}
+        if [[ "$FW_VER" == "v10" || "$FW_VER" == "v11" ]]; then
+            break
+        else
+            echo "Invalid input. Please enter 'v10' or 'v11'."
+        fi
+    done
+    echo ""
+
+    # 3. Ask for new working directory name and check that it does not already exist
+    DEFAULT_NEW_DIR="OBstars_new_${FW_VER}"
+    while true; do
+        read -p "Enter the name of the new working directory [default: ${DEFAULT_NEW_DIR}]: " NEW_WORK_DIR
+        NEW_WORK_DIR=${NEW_WORK_DIR:-$DEFAULT_NEW_DIR}
+        if [ -e "$MAIN_DIR/$NEW_WORK_DIR" ]; then
+            echo "ERROR: '$MAIN_DIR/$NEW_WORK_DIR' already exists! Please choose a different name."
+        else
+            break
+        fi
+    done
+    mkdir -p "$MAIN_DIR/$NEW_WORK_DIR"
+    echo ""
+
+    # 4. Ask for compiler (gfortran or ifort)
+    while true; do
+        read -p "Which Fortran compiler do you want to use? (gfortran / ifort) [default: gfortran]: " COMPILER
+        COMPILER=${COMPILER:-gfortran}
+        if [[ "$COMPILER" == "gfortran" || "$COMPILER" == "ifort" ]]; then
+            break
+        else
+            echo "Invalid input. Please enter 'gfortran' or 'ifort'."
+        fi
+    done
+    echo ""
+
+    # 5. Ask for model atom file (default: A10HHe)
+    read -p "Enter the model atom file to use (without .dat) [default: A10HHe]: " MODEL_ATOM
+    MODEL_ATOM=${MODEL_ATOM:-A10HHe}
+
+    if [ ! -f "$MAIN_DIR/inicalc/${MODEL_ATOM}.dat" ]; then
+        echo "ERROR: '$MAIN_DIR/inicalc/${MODEL_ATOM}.dat' not found!"
+        exit 1
+    fi
+    echo ""
+
+    # 6. Install and compile inside the new working directory
+    echo "------------------------------------------"
+    echo "Setting up Fastwind $FW_VER in '$NEW_WORK_DIR'..."
+    echo "------------------------------------------"
+
+    cd "$MAIN_DIR/$NEW_WORK_DIR"
+
+    # Copy Makefile
+    if [ "$COMPILER" == "gfortran" ]; then
+        cp ../inicalc/Makefile_v11_gfortran Makefile
+    else
+        cp ../inicalc/Makefile_v11 Makefile
+    fi
+
+    # Install GUI for creating/modifying an INDAT file
+    cp ../inicalc/*indat*.py .
+
+    # Install source files
+    echo "Installing program files via 'make install'..."
+    make install
+
+    # Modify nlte.f90 only for v10
+    if [ "$FW_VER" == "v10" ]; then
+        echo "Configuring nlte.f90 for Fastwind v10 (setting optcmf_full and opt_oiii_iter to .False.)..."
+        sed -i -E 's/^([[:space:]]*Logical[[:space:]]*,[[:space:]]*Parameter[[:space:]]*(::)?[[:space:]]*optcmf_full[[:space:]]*=[[:space:]]*)(\.true\.|T)/\1.False./Ig' nlte.f90
+        sed -i -E 's/^([[:space:]]*Logical[[:space:]]*,[[:space:]]*Parameter[[:space:]]*(::)?[[:space:]]*opt_oiii_iter[[:space:]]*=[[:space:]]*)(\.true\.|T)/\1.False./Ig' nlte.f90
+    fi
+
+    # Copy model atom file and FORMAL_INPUT
+    cp "../inicalc/${MODEL_ATOM}.dat" .
+    if [ -f "../inicalc/FORMAL_INPUT_${MODEL_ATOM}" ]; then
+        cp "../inicalc/FORMAL_INPUT_${MODEL_ATOM}" FORMAL_INPUT
+    else
+        echo "Warning: '../inicalc/FORMAL_INPUT_${MODEL_ATOM}' not found. Checking for generic FORMAL_INPUT..."
+        [ -f "../inicalc/FORMAL_INPUT" ] && cp "../inicalc/FORMAL_INPUT" FORMAL_INPUT
+    fi
+
+    # Pause so user can read messages before compilation output starts
+    echo "Starting compilation of $FW_VER executables with 'make ATOM=${MODEL_ATOM}' in 3 seconds..."
+    sleep 3
+    make ATOM="$MODEL_ATOM"
+    echo ""
+
+    # 7. Final instructions (Mode 2)
+    echo "=========================================="
+    echo "    New Working Directory Ready!          "
+    echo "=========================================="
+    echo ""
+    echo "1. Navigate to your new working directory:"
+    echo "   cd $MAIN_DIR/$NEW_WORK_DIR"
+    echo ""
+    echo "2. Prepare your input files and model directory:"
+    echo "   - Copy/edit INDAT.DAT in '$MAIN_DIR/$NEW_WORK_DIR'"
+    echo "   - Create an empty model subdirectory matching line 1 of INDAT.DAT"
+    echo "   - Check/edit FORMAL_INPUT (and LINES**.dat in the Makefile if needed)"
+    echo ""
+    echo "3. Run the executables:"
+    echo "   ./pnlte_${MODEL_ATOM}.eo"
+    echo "   ./ptotout_${MODEL_ATOM}.eo"
+    echo "   ./pformalsol_${MODEL_ATOM}.eo"
+fi

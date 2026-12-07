@@ -199,5 +199,5 @@ NIV1718    1 N43 N45 1 2
 NV1240    2   N51  N52   1  2 N51  N52  2  2
 
 :T for continous spectra (nlte_v11)
-:T UV  900 2000 0.1
-:T UV 3400 7000 0.1
+UV  900 2000 0.1
+UV 3400 7000 0.1
