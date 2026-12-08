@@ -99,14 +99,14 @@ if [ "$INSTALL_MODE" == "1" ]; then
     mkdir -p "$MAIN_DIR/$WORK_DIR_V10" "$MAIN_DIR/$WORK_DIR_V11"
     echo ""
 
-    # 4. Ask for compiler (gfortran or ifort)
+    # 4. Ask for compiler (gfortran, ifort, or ifx)
     while true; do
-        read -p "Which Fortran compiler do you want to use? (gfortran / ifort) [default: gfortran]: " COMPILER
+        read -p "Which Fortran compiler do you want to use? (gfortran / ifort / ifx) [default: gfortran]: " COMPILER
         COMPILER=${COMPILER:-gfortran}
-        if [[ "$COMPILER" == "gfortran" || "$COMPILER" == "ifort" ]]; then
+        if [[ "$COMPILER" == "gfortran" || "$COMPILER" == "ifort" || "$COMPILER" == "ifx" ]]; then
             break
         else
-            echo "Invalid input. Please enter 'gfortran' or 'ifort'."
+            echo "Invalid input. Please enter 'gfortran', 'ifort', or 'ifx'."
         fi
     done
     echo ""
@@ -153,6 +153,8 @@ if [ "$INSTALL_MODE" == "1" ]; then
         # Copy Makefile
         if [ "$COMPILER" == "gfortran" ]; then
             cp ../inicalc/Makefile_v11_gfortran Makefile
+        elif [ "$COMPILER" == "ifx" ]; then
+            cp ../inicalc/Makefile_v11_ifx Makefile
         else
             cp ../inicalc/Makefile_v11 Makefile
         fi
@@ -200,7 +202,7 @@ if [ "$INSTALL_MODE" == "1" ]; then
                 cp ../inicalc/s4a.tgz .
                 tar -xzf s4a.tgz
                 rm -f s4a.tgz
-		cp -r s4a s4a_orig
+                cp -r s4a s4a_orig
                 if [ -f "s4a/INDAT.DAT" ]; then
                     cp s4a/INDAT.DAT INDAT.DAT
                 else
@@ -216,7 +218,7 @@ if [ "$INSTALL_MODE" == "1" ]; then
                 cp ../inicalc/A3030.tgz .
                 tar -xzf A3030.tgz
                 rm -f A3030.tgz
-		cp -r A3030 A3030_orig
+                cp -r A3030 A3030_orig
                 if [ -f "A3030/INDAT.DAT" ]; then
                     cp A3030/INDAT.DAT INDAT.DAT
                 else
@@ -305,14 +307,14 @@ else
     mkdir -p "$MAIN_DIR/$NEW_WORK_DIR"
     echo ""
 
-    # 4. Ask for compiler (gfortran or ifort)
+    # 4. Ask for compiler (gfortran, ifort, or ifx)
     while true; do
-        read -p "Which Fortran compiler do you want to use? (gfortran / ifort) [default: gfortran]: " COMPILER
+        read -p "Which Fortran compiler do you want to use? (gfortran / ifort / ifx) [default: gfortran]: " COMPILER
         COMPILER=${COMPILER:-gfortran}
-        if [[ "$COMPILER" == "gfortran" || "$COMPILER" == "ifort" ]]; then
+        if [[ "$COMPILER" == "gfortran" || "$COMPILER" == "ifort" || "$COMPILER" == "ifx" ]]; then
             break
         else
-            echo "Invalid input. Please enter 'gfortran' or 'ifort'."
+            echo "Invalid input. Please enter 'gfortran', 'ifort', or 'ifx'."
         fi
     done
     echo ""
@@ -337,6 +339,8 @@ else
     # Copy Makefile
     if [ "$COMPILER" == "gfortran" ]; then
         cp ../inicalc/Makefile_v11_gfortran Makefile
+    elif [ "$COMPILER" == "ifx" ]; then
+        cp ../inicalc/Makefile_v11_ifx Makefile
     else
         cp ../inicalc/Makefile_v11 Makefile
     fi

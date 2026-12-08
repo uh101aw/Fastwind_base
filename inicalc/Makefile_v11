@@ -42,6 +42,7 @@ F90 = ifort
 #standard
 #from ifort v15, change -mp to -fp-model precise
 LD = ifort
+
 CFLAGS  = -w -c -O3 -fp-model precise -assume byterecl
 
 # for profiling
