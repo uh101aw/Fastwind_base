@@ -1,4 +1,6 @@
-# Fastwind
+
+
+![fastwind.jpg](fastwind.jpg)
 
 Fastwind is a NLTE, unified stellar atmosphere/spectrum synthesis code
 that allows to calculate the structure of hot massive star atmospheres
@@ -10,6 +12,7 @@ Installation script "install_FW" for complete set-up in Linux<BR>
 Python-script "fastwind_indat_gui.py" to create input-files via GUI
 (from existing "INDAT.DAT" files or from scratch)<BR>
 Updated manual "manual_Fastwind.pdf"<BR>
+New directory "python_scripts", contains many important routines to inspect models and spectra (translated from idl)<BR>
 
 This repository comprises
 
